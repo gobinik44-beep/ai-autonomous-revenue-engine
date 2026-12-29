@@ -5,8 +5,8 @@
   "description": "Structured JSON feed of official Turkish Central Bank (TCMB) FX rates, Resmi Gazete daily decrees with SHA-256 revision hash, and ECB EUR/USD/TRY benchmarks.",
   "version": "1.0",
   "buildTag": "latest",
-  "dockerfile": "./Dockerfile",
-  "readme": "./README.md",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
   "input": {
     "title": "TR Macro Delta Input",
     "type": "object",
