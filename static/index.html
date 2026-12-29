@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Autonomous Revenue Engine PRO</title>
+<style>
+  :root {
+    --bg: #0B0D10;
+    --panel: #13161B;
+    --panel2: #181C22;
+    --border: #262B33;
+    --text: #E6E8EB;
+    --muted: #8B93A0;
+    --action: #4C9AFF;
+    --settled: #3FB97F;
+    --pending: #D9A13B;
+    --block: #E5534B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 13px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; }
+  .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: var(--action); }
+  button.primary { background: var(--action); border-color: var(--action); color: #0B0D10; font-weight: 600; }
+  button.danger { border-color: var(--block); color: var(--block); }
+  button.danger.active { background: var(--block); color: #0B0D10; font-weight: 600; }
+  header { height: 56px; padding: 0 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: 0.01em; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .pill.ok { border-color: var(--settled); color: var(--settled); }
+  .pill.warn { border-color: var(--pending); color: var(--pending); }
+  .pill.bad { border-color: var(--block); color: var(--block); }
+  .pill.act { border-color: var(--action); color: var(--action); }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; }
+  main { max-width: 1480px; margin: 0 auto; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 14px; }
+  .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 10px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .kpi-val { font-size: 24px; font-weight: 600; }
+  .kpi.hero .kpi-val { font-size: 36px; color: var(--settled); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .milestones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .ms { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; }
+  .ms-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .bar { height: 4px; background: #1E232B; border-radius: 2px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--settled); }
+  nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  nav.tabs button { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); padding: 8px 14px; font-weight: 500; }
+  nav.tabs button.active { color: var(--text); border-bottom-color: var(--action); }
+  .workspace { display: grid; grid-template-columns: 65% 35%; gap: 12px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .panel-hdr { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .panel-hdr h2 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .table-wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #1C2027; white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #191E25; }
+  tbody tr.selected { background: #1A2433; }
+  .title-cell { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inspector { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 8px; font-size: 12px; }
+  .kv span.k { color: var(--muted); }
+  .flags { display: flex; flex-wrap: wrap; gap: 4px; }
+  pre.box { margin: 0; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; font-size: 11px; white-space: pre-wrap; max-height: 220px; overflow-y: auto; color: #C9CFD8; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hidden { display: none !important; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); }
+  a { color: var(--action); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .milestones { grid-template-columns: repeat(3, 1fr); }
+    .workspace, .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>AI Autonomous Revenue Engine PRO</span>
+    <span id="freshnessPill" class="pill warn">YUKLENIYOR</span>
+    <span id="sandboxPill" class="pill act">SANDBOX</span>
+  </div>
+  <div class="hdr-actions">
+    <span id="scanMeta" class="num" style="color:var(--muted);font-size:11px;"></span>
+    <button id="scanBtn" class="primary" onclick="runScan()">Canli Tara</button>
+    <button id="killBtn" class="danger" onclick="toggleKill()">Acil Durdur</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="kpi hero">
+      <div class="kpi-label">Kesinlesen Net Kazanc (yalniz tx_ref)</div>
+      <div class="kpi-val num" id="kpiSettled">$0.00</div>
+      <div class="kpi-sub num" id="kpiSettledSub">Gun: $0.00 · Hafta: $0.00 · Ay: $0.00 · Maliyet: $0.00</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Bekleyen Odemeler</div>
+      <div class="kpi-val num" style="color:var(--pending)" id="kpiPending">$0.00</div>
+      <div class="kpi-sub num" id="kpiPipeSub">0 aktif ucretli gorev · 0 uygun</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">En Yuksek Beklenen Net EV</div>
+      <div class="kpi-val num" id="kpiTopEv">$0.00</div>
+      <div class="kpi-sub num" id="kpiDiscSub">0 kesfedildi · 0 uyum engeli</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Bag-Kur Kapisi (2x Tampon)</div>
+      <div class="kpi-val num" id="kpiGate">19,235 TL</div>
+      <div class="kpi-sub num" id="kpiGateSub">Aylik kalan · GSS: 1.981,80 TL | Bag-Kur: 10.156,73 TL</div>
+    </div>
+  </section>
+
+  <section class="milestones" id="milestones"></section>
+
+  <nav class="tabs">
+    <button class="active" data-tab="queue" onclick="switchTab('queue')">Karar Kuyrugu</button>
+    <button data-tab="platforms" onclick="switchTab('platforms')">Platform Denetimi</button>
+    <button data-tab="commerce" onclick="switchTab('commerce')">Ajan Ticareti (x402/MCP)</button>
+    <button data-tab="drafts" onclick="switchTab('drafts')">Taslaklar ve Pazarlik</button>
+    <button data-tab="ledger" onclick="switchTab('ledger')">Defter ve Ogrenme</button>
+  </nav>
+
+  <!-- TAB 1: DECISION QUEUE -->
+  <section id="tab-queue" class="workspace">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Firsatlar ve Uyum Kararlari</h2>
+        <div style="display:flex;gap:6px;">
+          <select id="filterDecision" onchange="renderQueue()">
+            <option value="ALL">Tumu</option>
+            <option value="VIABLE">Yalniz Uygun / Izle</option>
+            <option value="PAID">Odul &gt;= $1 (Escrow)</option>
+            <option value="BLOCKED">Engellenenler</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Kaynak</th><th>Gorev</th><th>Odul</th><th>Net EV</th><th>P(basari)</th><th>Rakip</th><th>Durum</th>
+          </tr></thead>
+          <tbody id="queueBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr"><h2>Secili Is Kaniti ve Onay</h2><span id="insStatus" class="pill">—</span></div>
+      <div class="inspector" id="inspector">
+        <div style="color:var(--muted)">Soldan bir firsat sec.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PLATFORMS -->
+  <section id="tab-platforms" class="panel hidden">
+    <div class="panel-hdr"><h2>Dogrulanmis Platform Matrisi (2026-12-29)</h2><span class="pill" id="platCount">0</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Platform</th><th>Tur</th><th>Durum</th><th>Karar</th><th>TR</th><th>Odeme Hatti</th><th>Min $</th><th>Ilk Odeme</th><th>Kanit / Not</th>
+        </tr></thead>
+        <tbody id="platBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: AGENT COMMERCE -->
+  <section id="tab-commerce" class="grid-2 hidden">
+    <div class="panel">
+      <div class="panel-hdr"><h2>Canli x402 / MCP Mikro API Servisleri</h2><a href="/.well-known/x402" target="_blank">/.well-known/x402</a></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Endpoint</th><th>Kategori</th><th>Fiyat</th><th>Cagri</th><th>Gelir</th><th>Durum</th></tr></thead>
+          <tbody id="svcBody"></tbody>
+        </table>
+      </div>
+      <div class="form-row">
+        <button onclick="testEndpoint('/x402/funding-traps?sandbox=1')">Test: Funding Traps</button>
+        <button onclick="testEndpoint('/x402/tr-macro-rates?sandbox=1')">Test: TR Macro</button>
+        <button onclick="testEndpoint('/x402/bounty-ev-check?sandbox=1&reward_usd=100&subs=31&tap_gated=true')">Test: EV Check</button>
+        <button onclick="testEndpoint('/x402/funding-traps')">Test: 402 Challenge</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><h2>Canli API Ciktisi</h2><span id="apiStatus" class="pill">—</span></div>
+      <div style="padding:12px;"><pre class="box" id="apiPreview" style="max-height:420px;">Bir test butonuna tikla (sandbox=1 yalniz onizleme, gelir yazmaz).</pre></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DRAFTS -->
+  <section id="tab-drafts" class="panel hidden">
+    <div class="panel-hdr"><h2>Taslak-Sadece Pazarlik, Ilan ve Basvuru Paketleri</h2><span class="pill warn">OTOMATIK GONDERIM KAPALI</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Platform</th><th>Kanal</th><th>Baslik</th><th>Durum</th><th>Dosya</th></tr></thead>
+        <tbody id="draftBody"></tbody>
+      </table>
+    </div>
+    <div style="padding:12px;border-top:1px solid var(--border);"><pre class="box" id="draftPreview" style="max-height:280px;">Icerigini gormek icin bir taslak sec.</pre></div>
+  </section>
+
+  <!-- TAB 5: LEDGER & LEARNING -->
+  <section id="tab-ledger" class="grid-2 hidden">
+    <div class="panel">
+      <div class="panel-hdr"><h2>Gelir / Maliyet Defteri (tx_ref Zorunlu)</h2></div>
+      <div class="table-wrap" style="max-height:360px;">
+        <table>
+          <thead><tr><th>Platform</th><th>Tur</th><th>Tutar</th><th>Durum</th><th>Not</th></tr></thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+      <div class="form-row">
+        <input id="ledPlat" placeholder="platform_id" value="apify_store" style="width:110px;">
+        <select id="ledType">
+          <option value="cost_infra">cost_infra</option>
+          <option value="cost_ai">cost_ai</option>
+          <option value="earned_pending">earned_pending</option>
+          <option value="earned_settled">earned_settled</option>
+        </select>
+        <input id="ledAmt" type="number" step="0.01" placeholder="USD" style="width:80px;">
+        <input id="ledRef" placeholder="tx_ref (settled icin sart)" style="flex:1;min-width:140px;">
+        <button class="primary" onclick="addLedger()">Ekle</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><h2>Ogrenme Motoru (Beta Priors) ve Tarama Gecmisi</h2></div>
+      <div class="table-wrap" style="max-height:220px;">
+        <table>
+          <thead><tr><th>Anahtar</th><th>Kazanc</th><th>Deneme</th><th>P(basari)</th><th>Ort. Gun</th></tr></thead>
+          <tbody id="priorBody"></tbody>
+        </table>
+      </div>
+      <div class="panel-hdr" style="border-top:1px solid var(--border);"><h2>Son Tarama Kayitlari</h2></div>
+      <div class="table-wrap" style="max-height:180px;">
+        <table>
+          <thead><tr><th>Kaynak</th><th>Bulunan</th><th>Uygun</th><th>Engel</th><th>ms</th><th>Hata</th></tr></thead>
+          <tbody id="scanBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let STATE = null;
+let SELECTED_OPP_ID = null;
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtUsd(v) { return '$' + Number(v || 0).toFixed(2); }
+function fmtTry(v) { return Number(v || 0).toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' TL'; }
+function pillClass(st) {
+  if (['PASS','SCALE_PRIMARY','BUILD_NICHE','WON','DRAFT_HIGH_EV','DISCOVERY_HUB'].includes(st)) return 'ok';
+  if (['BLOCKED','KILL','REJECT_COMPLIANCE','REGION_BLOCKED_TR','PIVOTED_DEAD','TINY_LIQUIDITY'].includes(st)) return 'bad';
+  return 'warn';
+}
+
+function switchTab(name) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['queue','platforms','commerce','drafts','ledger'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+}
+
+async function loadOverview() {
+  const r = await fetch('/api/overview');
+  STATE = await r.json();
+  renderAll();
+}
+
+function renderAll() {
+  if (!STATE) return;
+  const k = STATE.kpis;
+  const fp = document.getElementById('freshnessPill');
+  if (STATE.killed) { fp.textContent = 'KILITLI (KILL)'; fp.className = 'pill bad'; }
+  else if (STATE.stale) { fp.textContent = 'BAYAT (>15 DK)'; fp.className = 'pill warn'; }
+  else { fp.textContent = 'CANLI'; fp.className = 'pill ok'; }
+  document.getElementById('sandboxPill').textContent = STATE.sandbox ? 'SANDBOX' : 'LIVE';
+  document.getElementById('killBtn').classList.toggle('active', STATE.killed);
+  document.getElementById('killBtn').textContent = STATE.killed ? 'Kilidi Ac' : 'Acil Durdur';
+  document.getElementById('scanMeta').textContent = STATE.last_scan_ts
+    ? 'Son tarama: ' + new Date(STATE.last_scan_ts * 1000).toLocaleTimeString('tr-TR')
+    : 'Henuz taranmadi';
+
+  document.getElementById('kpiSettled').textContent = fmtUsd(k.settled_net_usd);
+  document.getElementById('kpiSettledSub').textContent =
+    `Gun: ${fmtUsd(k.net_day_usd)} · Hafta: ${fmtUsd(k.net_week_usd)} · Ay: ${fmtUsd(k.net_month_usd)} · Maliyet: ${fmtUsd(k.total_costs_usd)}`;
+  document.getElementById('kpiPending').textContent = fmtUsd(k.pending_usd);
+  document.getElementById('kpiPipeSub').textContent = `${k.active_paid_ge_1} aktif >=$1 · ${k.viable_count} uygun/izle`;
+  document.getElementById('kpiTopEv').textContent = fmtUsd(k.top_expected_net_usd);
+  document.getElementById('kpiDiscSub').textContent = `${k.discovered_total} kesfedildi · ${k.blocked_count} uyum engeli`;
+  document.getElementById('kpiGate').textContent = fmtTry(k.bagkur_gate_remaining_try);
+  document.getElementById('kpiGateSub').textContent =
+    `Hedef: ${fmtTry(k.bagkur_gate_target_try)}/ay · GSS 1.982 TL | Bag-Kur 10.157 TL`;
+
+  document.getElementById('milestones').innerHTML = STATE.milestones.map(m =>
+    `<div class="ms"><div class="ms-top"><span>${esc(m.target)}</span><span class="num">${m.pct}%</span></div><div class="bar"><i style="width:${m.pct}%"></i></div></div>`
+  ).join('');
+
+  renderQueue();
+  document.getElementById('platCount').textContent = STATE.platforms.length + ' platform';
+  document.getElementById('platBody').innerHTML = STATE.platforms.map(p => `
+    <tr>
+      <td><a href="${esc(p.url)}" target="_blank">${esc(p.name)}</a></td>
+      <td>${esc(p.kind)}</td>
+      <td><span class="pill ${pillClass(p.status)}">${esc(p.status)}</span></td>
+      <td><span class="pill ${pillClass(p.verdict)}">${esc(p.verdict)}</span></td>
+      <td>${p.turkey_ok ? 'EVET' : 'HAYIR'}</td>
+      <td>${esc(p.rail)}</td>
+      <td class="num">${fmtUsd(p.min_payout_usd)}</td>
+      <td class="num">${p.first_payout_days >= 999 ? '—' : p.first_payout_days + 'g'}</td>
+      <td class="title-cell" title="${esc(p.payout_proof + ' | ' + p.notes)}">${esc(p.payout_proof)}</td>
+    </tr>`).join('');
+
+  document.getElementById('svcBody').innerHTML = STATE.services.map(s => `
+    <tr>
+      <td class="num">${esc(s.endpoint)}</td>
+      <td>${esc(s.category)}</td>
+      <td class="num">${fmtUsd(s.price_usd)}</td>
+      <td class="num">${s.calls_total}</td>
+      <td class="num">${fmtUsd(s.revenue_usd)}</td>
+      <td><span class="pill act">${esc(s.status)}</span></td>
+    </tr>`).join('');
+
+  document.getElementById('draftBody').innerHTML = STATE.drafts.map((d, i) => `
+    <tr onclick="showDraft(${i})">
+      <td class="num">${esc(d.id)}</td>
+      <td>${esc(d.platform_id)}</td>
+      <td>${esc(d.channel)}</td>
+      <td class="title-cell">${esc(d.subject)}</td>
+      <td><span class="pill warn">${esc(d.status)}</span></td>
+      <td class="title-cell num">${esc(d.file_path.split(/[\\\\/]/).pop())}</td>
+    </tr>`).join('');
+
+  document.getElementById('ledgerBody').innerHTML = STATE.ledger.length
+    ? STATE.ledger.map(l => `<tr><td>${esc(l.platform_id)}</td><td>${esc(l.entry_type)}</td><td class="num">${fmtUsd(l.amount_usd)}</td><td><span class="pill ${l.status==='SETTLED'?'ok':'warn'}">${esc(l.status)}</span></td><td class="title-cell">${esc(l.note)}</td></tr>`).join('')
+    : `<tr><td colspan="5" style="color:var(--muted)">Henuz kesinlesmis islem yok ($0.00). Yalniz tx_ref veya banka referansiyla kayit eklenir.</td></tr>`;
+
+  document.getElementById('priorBody').innerHTML = STATE.priors.map(pr =>
+    `<tr><td class="num">${esc(pr.key)}</td><td class="num">${pr.wins.toFixed(1)}</td><td class="num">${pr.trials.toFixed(1)}</td><td class="num">${(pr.wins/pr.trials*100).toFixed(1)}%</td><td class="num">${pr.avg_payout_days.toFixed(0)}g</td></tr>`
+  ).join('');
+
+  document.getElementById('scanBody').innerHTML = STATE.scans.map(sc =>
+    `<tr><td>${esc(sc.source)}</td><td class="num">${sc.found_count}</td><td class="num">${sc.accepted_count}</td><td class="num">${sc.blocked_count}</td><td class="num">${sc.duration_ms}</td><td class="title-cell">${esc(sc.error || '—')}</td></tr>`
+  ).join('');
+}
+
+function renderQueue() {
+  if (!STATE) return;
+  const f = document.getElementById('filterDecision').value;
+  let rows = STATE.opportunities;
+  if (f === 'VIABLE') rows = rows.filter(o => ['DRAFT_HIGH_EV','WATCH_SPECULATIVE'].includes(o.decision));
+  else if (f === 'PAID') rows = rows.filter(o => o.reward_usd >= 1 && o.escrow_verified && o.compliance_status !== 'BLOCKED');
+  else if (f === 'BLOCKED') rows = rows.filter(o => o.compliance_status === 'BLOCKED');
+
+  document.getElementById('queueBody').innerHTML = rows.length
+    ? rows.slice(0, 120).map(o => {
+        const comp = Math.max(o.submissions, o.pitches, o.comments);
+        return `<tr class="${o.id===SELECTED_OPP_ID?'selected':''}" onclick="selectOpp('${esc(o.id)}')">
+          <td>${esc(o.platform_id)}</td>
+          <td class="title-cell" title="${esc(o.title)}">${esc(o.title)}</td>
+          <td class="num">${fmtUsd(o.reward_usd)}</td>
+          <td class="num" style="color:${o.expected_net_usd>0?'var(--text)':'var(--muted)'}">${fmtUsd(o.expected_net_usd)}</td>
+          <td class="num">${(o.p_success*100).toFixed(2)}%</td>
+          <td class="num">${comp}</td>
+          <td><span class="pill ${pillClass(o.decision)}">${esc(o.decision)}</span></td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="7" style="color:var(--muted);padding:16px;">Kayit yok. Sag ustten "Canli Tara" butonuna tikla.</td></tr>`;
+}
+
+function selectOpp(id) {
+  SELECTED_OPP_ID = id;
+  const o = STATE.opportunities.find(x => x.id === id);
+  if (!o) return;
+  renderQueue();
+  const st = document.getElementById('insStatus');
+  st.textContent = o.compliance_status;
+  st.className = 'pill ' + pillClass(o.compliance_status);
+  const flagsHtml = (o.risk_flags || []).map(fl => `<span class="pill bad">${esc(fl)}</span>`).join('') || '<span class="pill ok">TEMIZ</span>';
+  const disabled = o.compliance_status === 'BLOCKED' ? 'disabled' : '';
+  document.getElementById('inspector').innerHTML = `
+    <div style="font-weight:600;">${esc(o.title)}</div>
+    <div class="kv">
+      <span class="k">Kaynak URL</span><a href="${esc(o.url)}" target="_blank">${esc(o.external_id)}</a>
+      <span class="k">Mod / Kategori</span><span>${esc(o.mode)} / ${esc(o.category)}</span>
+      <span class="k">Odul / Escrow</span><span class="num">${fmtUsd(o.reward_usd)} ${esc(o.currency)} · ${o.escrow_verified ? 'ONAYLI' : 'BELIRSIZ'}</span>
+      <span class="k">Rakip (max)</span><span class="num">sub=${o.submissions} · pitch=${o.pitches} · gh_cmt=${o.comments}</span>
+      <span class="k">Son Tarih</span><span class="num">${esc(o.deadline || 'Belirtilmedi')}</span>
+      <span class="k">P(basari) × Emek</span><span class="num">${(o.p_success*100).toFixed(2)}% · ${o.exec_hours} sa ($${o.exec_cost_usd})</span>
+      <span class="k">Net EV / Saatlik</span><span class="num">${fmtUsd(o.expected_net_usd)} (${fmtUsd(o.expected_hourly_usd)}/sa, ROI ${o.roi_pct}%)</span>
+      <span class="k">Model Yonlendirme</span><span>${esc(o.assigned_model)}</span>
+      <span class="k">Durum</span><span>${esc(o.status)}</span>
+    </div>
+    <div class="flags">${flagsHtml}</div>
+    <pre class="box">${esc(o.sanitized_summary || 'Aciklama yok.')}</pre>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <button class="primary" ${disabled} onclick="oppAction('draft')">Taslak Uret</button>
+      <button ${disabled} onclick="oppAction('approve')">Onayla</button>
+      <button class="danger" onclick="oppAction('reject')">Reddet</button>
+      <button onclick="oppAction('lost')">Kayip Ogret</button>
+    </div>
+  `;
+}
+
+async function oppAction(action) {
+  if (!SELECTED_OPP_ID) return;
+  const r = await fetch(`/api/opportunities/${encodeURIComponent(SELECTED_OPP_ID)}/action`, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action})
+  });
+  const j = await r.json();
+  if (!r.ok) { alert(j.detail || 'Hata'); return; }
+  await loadOverview();
+  selectOpp(SELECTED_OPP_ID);
+  if (action === 'draft') switchTab('drafts');
+}
+
+function showDraft(i) {
+  const d = STATE.drafts[i];
+  if (d) document.getElementById('draftPreview').textContent = d.body;
+}
+
+async function runScan() {
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = true; btn.textContent = 'Taraniyor...';
+  try {
+    const r = await fetch('/api/scan', {method:'POST'});
+    const j = await r.json();
+    if (!r.ok) alert(j.detail || 'Tarama hatasi');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Canli Tara';
+    await loadOverview();
+  }
+}
+
+async function toggleKill() {
+  const next = !STATE.killed;
+  await fetch('/api/kill?active=' + next, {method:'POST'});
+  await loadOverview();
+}
+
+async function testEndpoint(url) {
+  const st = document.getElementById('apiStatus');
+  st.textContent = 'ISTEK...'; st.className = 'pill warn';
+  const r = await fetch(url);
+  const txt = await r.text();
+  st.textContent = 'HTTP ' + r.status;
+  st.className = 'pill ' + (r.status === 200 ? 'ok' : (r.status === 402 ? 'act' : 'bad'));
+  try { document.getElementById('apiPreview').textContent = JSON.stringify(JSON.parse(txt), null, 2); }
+  catch { document.getElementById('apiPreview').textContent = txt; }
+}
+
+async function addLedger() {
+  const payload = {
+    platform_id: document.getElementById('ledPlat').value.trim(),
+    entry_type: document.getElementById('ledType').value,
+    amount_usd: parseFloat(document.getElementById('ledAmt').value || '0'),
+    tx_ref: document.getElementById('ledRef').value.trim(),
+    note: 'manual-entry'
+  };
+  const r = await fetch('/api/ledger', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+  const j = await r.json();
+  if (!r.ok) { alert(j.detail || 'Hata'); return; }
+  await loadOverview();
+}
+
+loadOverview();
+</script>
+</body>
+</html>
