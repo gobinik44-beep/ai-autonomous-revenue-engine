@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ai-autonomous-revenue-engine
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: AARE_SANDBOX
+        value: "true"
+      - key: X402_RECEIVER_WALLET
+        sync: false
