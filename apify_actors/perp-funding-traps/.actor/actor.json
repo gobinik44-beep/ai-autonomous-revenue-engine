@@ -15,7 +15,8 @@
       "minOiMusd": {
         "title": "Minimum Hyperliquid Open Interest ($M)",
         "type": "number",
-        "default": 10.0
+        "default": 10.0,
+        "description": "Minimum Hyperliquid open interest in USD millions to include a perpetual contract in the funding spread scan."
       }
     }
   }
